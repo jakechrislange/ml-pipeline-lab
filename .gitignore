@@ -1,0 +1,73 @@
+# ---------------------------------------------------------------------------
+# Secrets and credentials: never commit these.
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+secrets/
+.secrets/
+.netrc
+.pypirc
+
+# ---------------------------------------------------------------------------
+# Private, local-only working notes (plans, logs, scratch). Kept off GitHub.
+# ---------------------------------------------------------------------------
+notes/
+CLAUDE.local.md
+.claude/settings.local.json
+scratch/
+
+# ---------------------------------------------------------------------------
+# Data, models and run outputs: reproducible from code, often large or private.
+# ---------------------------------------------------------------------------
+data/
+artifacts/
+runs/
+models/
+mlruns/
+*.parquet
+*.csv
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.onnx
+*.pt
+*.ckpt
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv
+venv/
+*.nosync
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------------------
+# Editors and OS
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+.DS_Store

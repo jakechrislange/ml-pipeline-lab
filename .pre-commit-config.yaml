@@ -1,0 +1,34 @@
+# Run `make setup` once to install these hooks; they then run on every commit.
+repos:
+  - repo: local
+    hooks:
+      # Belt and braces on top of .gitignore: refuse private files even if force-added.
+      - id: block-private-files
+        name: block private notes and env files
+        entry: these paths are private and must not be committed
+        language: fail
+        files: ^(notes/|scratch/|CLAUDE\.local\.md$|\.env$|\.env\.(?!example$))
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
