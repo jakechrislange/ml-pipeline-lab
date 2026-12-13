@@ -6,6 +6,8 @@ Design notes:
 
 * Data is validated before anything else, so bad input fails loudly at the start
   instead of producing a quietly wrong model at the end.
+* Repeated rows are dropped before splitting. Iris contains one, and a random split can
+  put a copy on each side, so the model would be tested on a row it was trained on.
 * The scaler is fit on the training split only. Fitting it on all rows would leak
   test-set statistics into training, which is one of the most common pipeline bugs.
 * A trivial baseline is trained alongside the real model. A metric means little until
@@ -74,10 +76,16 @@ def validated_data(raw_data: pd.DataFrame) -> pd.DataFrame:
 
 
 @pipeline.task
-def split(validated_data: pd.DataFrame, test_size: float = 0.25, seed: int = 42) -> Split:
+def deduplicated_data(validated_data: pd.DataFrame) -> pd.DataFrame:
+    """Drop repeated rows so no example can land in both training and test sets."""
+    return validated_data.drop_duplicates(ignore_index=True)
+
+
+@pipeline.task
+def split(deduplicated_data: pd.DataFrame, test_size: float = 0.25, seed: int = 42) -> Split:
     """Hold out a stratified test set."""
-    X = validated_data.drop(columns=TARGET)
-    y = validated_data[TARGET]
+    X = deduplicated_data.drop(columns=TARGET)
+    y = deduplicated_data[TARGET]
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=test_size, random_state=seed, stratify=y
     )

@@ -58,38 +58,40 @@ print(result.summary())
 
 ## The iris pipeline
 
-The first pipeline in the catalog is deliberately small but complete: validation, a
-leak-free train/test split, feature scaling, a baseline and a real model, and
-evaluation.
+The first pipeline in the catalog is deliberately small but complete: validation,
+duplicate removal, a leak-free train/test split, feature scaling, a baseline and a real
+model, and evaluation.
 
 ```mermaid
 flowchart TD
     n0["raw_data"]
     n1["validated_data"]
-    n2["split"]
-    n3["scaler"]
-    n4["train_features"]
-    n5["test_features"]
-    n6["baseline_model"]
-    n7["logreg_model"]
-    n8["baseline_metrics"]
-    n9["logreg_metrics"]
-    n10["report"]
+    n2["deduplicated_data"]
+    n3["split"]
+    n4["scaler"]
+    n5["train_features"]
+    n6["test_features"]
+    n7["baseline_model"]
+    n8["logreg_model"]
+    n9["baseline_metrics"]
+    n10["logreg_metrics"]
+    n11["report"]
     n0 --> n1
     n1 --> n2
     n2 --> n3
-    n2 --> n4
-    n2 --> n5
     n3 --> n4
     n3 --> n5
+    n3 --> n6
+    n4 --> n5
     n4 --> n6
-    n4 --> n7
+    n5 --> n7
     n5 --> n8
-    n5 --> n9
-    n6 --> n8
+    n6 --> n9
+    n6 --> n10
     n7 --> n9
     n8 --> n10
-    n9 --> n10
+    n9 --> n11
+    n10 --> n11
 ```
 
 ## How it fits together

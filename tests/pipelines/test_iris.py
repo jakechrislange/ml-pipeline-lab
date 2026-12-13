@@ -35,3 +35,17 @@ def test_same_seed_gives_same_metrics() -> None:
     first = pipeline.run({"seed": 7}).output("logreg_metrics")
     second = pipeline.run({"seed": 7}).output("logreg_metrics")
     assert first == second
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_no_test_row_also_appears_in_training(seed: int) -> None:
+    split = pipeline.run({"seed": seed}, targets=["split"]).output("split")
+    train_rows = set(map(tuple, split.X_train.to_numpy()))
+    assert not [row for row in split.X_test.to_numpy() if tuple(row) in train_rows]
+
+
+def test_only_the_repeated_row_is_dropped() -> None:
+    result = pipeline.run(targets=["deduplicated_data"])
+    raw, clean = result.output("raw_data"), result.output("deduplicated_data")
+    assert len(raw) - len(clean) == 1
+    assert not clean.duplicated().any()
