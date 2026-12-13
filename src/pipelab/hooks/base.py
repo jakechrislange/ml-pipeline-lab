@@ -15,6 +15,8 @@ class RunHook:
     Hooks are where cross-cutting concerns live (logging, timing, metrics, lineage,
     notifications) so that tasks stay focused on data and executors on scheduling.
     Every executor calls hooks at the same points, so a hook works with all of them.
+
+    An exception raised by a hook is logged and otherwise ignored: the run carries on.
     """
 
     def on_run_start(self, ctx: RunContext) -> None:
