@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import time
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Mapping, Sequence
@@ -12,6 +13,7 @@ from pipelab.core.run import RunContext, RunResult, TaskRun, TaskState, new_run_
 
 if TYPE_CHECKING:
     from pipelab.core.pipeline import Pipeline
+    from pipelab.core.task import Task
     from pipelab.hooks.base import RunHook
 
 
@@ -70,16 +72,13 @@ class Executor(ABC):
 
 
 def run_task(ctx: RunContext, name: str, outputs: Mapping[str, Any]) -> tuple[TaskRun, Any]:
-    """Call one task with its resolved inputs, recording timing and any exception.
+    """Call one task with its own copy of its inputs, recording timing and any exception.
 
     Exceptions are captured rather than raised so the executor can decide what happens
-    next (skip dependents, retry, keep going with independent branches).
+    next (skip dependents, retry, keep going with independent branches). The recorded
+    duration includes copying the inputs.
     """
     task = ctx.pipeline.tasks[name]
-    inputs = {
-        p.name: outputs[p.name] if p.name in ctx.pipeline.tasks else ctx.config[p.name]
-        for p in task.parameters
-    }
     record = TaskRun(name=name, state=TaskState.RUNNING, started_at=datetime.now(UTC))
     for hook in ctx.hooks:
         hook.on_task_start(ctx, task)
@@ -87,7 +86,7 @@ def run_task(ctx: RunContext, name: str, outputs: Mapping[str, Any]) -> tuple[Ta
     clock = time.perf_counter()
     value: Any = None
     try:
-        value = task(**inputs)
+        value = task(**_copy_inputs(ctx, task, outputs))
     except Exception as exc:
         record.state = TaskState.FAILED
         record.error = exc
@@ -98,6 +97,27 @@ def run_task(ctx: RunContext, name: str, outputs: Mapping[str, Any]) -> tuple[Ta
     for hook in ctx.hooks:
         hook.on_task_end(ctx, record)
     return record, value
+
+
+def _copy_inputs(ctx: RunContext, task: Task, outputs: Mapping[str, Any]) -> dict[str, Any]:
+    """Resolve ``task``'s inputs by name and give it a private copy of each.
+
+    Without the copy, a task that modifies an input in place would silently change what
+    its siblings receive, making results depend on the order in which tasks happen to run.
+    """
+    inputs: dict[str, Any] = {}
+    memo: dict[int, Any] = {}  # shared, so inputs that are the same object stay the same object
+    for parameter in task.parameters:
+        key = parameter.name
+        value = outputs[key] if key in ctx.pipeline.tasks else ctx.config[key]
+        try:
+            inputs[key] = copy.deepcopy(value, memo)
+        except Exception as exc:
+            raise TypeError(
+                f"input {key!r} of task {task.name!r} cannot be copied ({exc}); pass plain "
+                "data between tasks, not live objects such as generators or connections"
+            ) from exc
+    return inputs
 
 
 def skip_task(ctx: RunContext, name: str, blocked_by: Sequence[str]) -> TaskRun:
