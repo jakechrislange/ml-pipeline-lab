@@ -107,6 +107,8 @@ flowchart TD
 
 See [docs/architecture.md](docs/architecture.md) for how these interact, and
 [docs/concepts/dags.md](docs/concepts/dags.md) for the graph theory underneath.
+[docs/concepts/leakage.md](docs/concepts/leakage.md) covers data leakage and how the iris
+pipeline guards against it.
 Significant design choices are recorded in [docs/decisions](docs/decisions/).
 
 ## Project layout

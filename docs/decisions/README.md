@@ -10,6 +10,8 @@ back to it.
 | [0001](0001-build-the-engine-from-scratch.md) | Build the DAG engine from scratch | Accepted |
 | [0002](0002-infer-dependencies-from-parameter-names.md) | Infer dependencies from parameter names | Accepted |
 | [0003](0003-separate-scheduling-from-observation.md) | Separate scheduling from observation | Accepted |
+| [0004](0004-give-each-task-its-own-copy-of-its-inputs.md) | Give each task its own copy of its inputs | Accepted |
+| [0005](0005-contain-hook-errors.md) | Contain hook errors | Accepted |
 
 ## Template
 

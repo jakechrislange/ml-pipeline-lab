@@ -19,6 +19,12 @@ dependencies ("run B after A" with no data passed); those are easy to get wrong
 because nothing checks that the order reflects a real need. See
 [ADR 0002](../decisions/0002-infer-dependencies-from-parameter-names.md).
 
+The graph is only trustworthy if those edges are the *only* way tasks affect each other.
+If a task could modify data that a sibling also reads, the two would be linked with no
+edge to show it, and the result would depend on which ran first. `pipelab` gives each
+task its own copy of its inputs to rule that out. See
+[ADR 0004](../decisions/0004-give-each-task-its-own-copy-of-its-inputs.md).
+
 ## Topological order
 
 A **topological order** lists the nodes so that every edge points forward. Any such
@@ -46,9 +52,9 @@ root to it. Nodes in the same layer never depend on each other.
 ```
 $ pipelab show iris
 ...
-  4: train_features, test_features
-  5: baseline_model, logreg_model
-  6: baseline_metrics, logreg_metrics
+  5: train_features, test_features
+  6: baseline_model, logreg_model
+  7: baseline_metrics, logreg_metrics
 ```
 
 Two consequences matter for pipeline design:
@@ -59,8 +65,8 @@ Two consequences matter for pipeline design:
   nodes by run time, is the **critical path**: making anything off it faster does
   not shorten the run.
 
-Layer-by-layer execution is simple but wasteful: a fast task in layer 5 waits for
-the slowest task in layer 4 even when its own inputs are ready. Ready-set scheduling
+Layer-by-layer execution is simple but wasteful: a fast task in layer 6 waits for
+the slowest task in layer 5 even when its own inputs are ready. Ready-set scheduling
 avoids that.
 
 ## Partial runs
@@ -87,4 +93,5 @@ problem instead of stopping at the first.
 | Depth / layers | `DAG.layers` |
 | Ancestors, descendants, subgraphs | `DAG.ancestors`, `DAG.descendants`, `DAG.subgraph` |
 | Partial runs | `Pipeline.plan` |
+| Input isolation | `run_task` in `executors/base.py` |
 | Failure propagation | `SequentialExecutor._execute` |

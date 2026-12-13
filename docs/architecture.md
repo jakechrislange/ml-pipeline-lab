@@ -11,8 +11,9 @@
 | `hooks.RunHook` | What should happen around a run (logging, tracking, alerts)? | Lifecycle events |
 | `pipelines` catalog | Which pipelines exist? | Modules that define `pipeline` |
 
-Dependencies point downward in that table: the graph imports nothing from the rest,
-and nothing in `core` depends on a specific executor or hook.
+The graph imports nothing from the other layers. `core` knows executors and hooks only by
+their interfaces, apart from `Pipeline.run` using `SequentialExecutor` when no executor
+is given.
 
 ## The life of a run
 
@@ -31,7 +32,7 @@ sequenceDiagram
     E->>H: on_run_start
     loop every task, in an order the DAG allows
         E->>H: on_task_start
-        E->>T: call with upstream outputs + config
+        E->>T: call with copies of upstream outputs + config
         E->>H: on_task_end (succeeded / failed / skipped)
     end
     E->>H: on_run_end
@@ -63,15 +64,15 @@ Add a `tests/pipelines/test_<name>.py` for behaviour specific to it.
 ### Add an executor
 
 Subclass `pipelab.executors.Executor` and implement `_execute(ctx)`. Use the helpers in
-`executors/base.py` (`run_task`, `skip_task`) so timing, error capture and hook calls
-stay consistent. Results must match `SequentialExecutor` for any pipeline; the
-sequential executor is the reference behaviour.
+`executors/base.py` (`run_task`, `skip_task`, `notify`) so input copying, timing, error
+capture and hook calls stay consistent. Results must match `SequentialExecutor` for any
+pipeline; the sequential executor is the reference behaviour.
 
 ### Add a hook
 
 Subclass `pipelab.hooks.RunHook` and override the events you need. Hooks observe; they
 must not change which tasks run or what they return. Anything that needs to alter
-execution belongs in an executor.
+execution belongs in an executor. An exception in a hook is logged and the run continues.
 
 ## Invariants
 
@@ -80,4 +81,7 @@ execution belongs in an executor.
   deterministic.
 - A config name means one value across the whole pipeline; tasks sharing it must agree
   on its default.
+- Each task works on its own copy of its inputs, so modifying one in place never affects
+  another task.
+- An error in a hook never changes the outcome of a run.
 - The engine has no third-party dependencies. ML libraries are used only by pipelines.
