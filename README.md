@@ -10,7 +10,7 @@ hooks) is written to be read.
 
 ## Quick start
 
-Requires Python 3.11+.
+Requires Python 3.12+.
 
 ```bash
 make setup                 # creates .venv, installs everything, installs git hooks
@@ -130,7 +130,7 @@ make help       # all targets
 
 Pre-commit hooks lint and format code, block large files and private keys, and scan
 for secrets with [gitleaks](https://github.com/gitleaks/gitleaks). CI runs the same
-checks on Python 3.11 and 3.13 for every push and pull request.
+checks on Python 3.12 and 3.13 for every push and pull request.
 
 ## License
 
